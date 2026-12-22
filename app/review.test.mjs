@@ -627,3 +627,10 @@ test("R4 oversized source or output is visibly limited without partial links or 
   assert.match(report, /omitted|truncated/i);
   assert.doesNotMatch(report, /\uFFFD/);
 });
+
+test("R4 a long line in a patch cannot stall source lookup", async () => {
+  const code = 'count("checkout_requests", "customer_id")' + " ".repeat(100_000) + "x";
+  const start = performance.now();
+  await check([prior], [current], { files: () => [file("@@ -0,0 +1 @@\n+" + code)] });
+  assert.ok(performance.now() - start < 1000);
+});

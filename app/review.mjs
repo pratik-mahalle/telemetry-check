@@ -2,7 +2,7 @@ import { identifier, isIdentifier, normalizeKey, normalizeMetric, streams } from
 
 const instrument = /\b(?:(?:create_?|int64|float64|meter\.)(?:up_?down_?|observable_?)?(counter|gauge|histogram)|(?:counter|gauge|histogram)builder|opts::new)\s*\(\s*$/i;
 const metricOptions = /\bnew\s+(?:[\w$]+\.)?(?:Counter|Gauge|Histogram|Summary)\s*\(\s*\{[^{};]*$/;
-const positionalCount = /^\s*count\s*\(\s*(["'`])([\p{L}\p{N}_.:-]{1,512})\1\s*,\s*(["'`])([\p{L}\p{N}_.:-]{1,512})\3\s*\)\s*;?\s*$/u;
+const positionalCount = /^\s*count\s*\(\s*(["'`])([\p{L}\p{N}_.:-]{1,512})\1\s*,\s*(["'`])([\p{L}\p{N}_.:-]{1,512})\3\s*\)\s*(?:;\s*)?$/u;
 const pointWrite = /^([\w$]+)\.(\w+)\.dataPoints\s*(?:\.push\s*\(|=\s*(?:\[|[^;]*=>\s*\())\s*\{/;
 
 function changes(base, head) {
