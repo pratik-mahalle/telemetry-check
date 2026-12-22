@@ -1,0 +1,15 @@
+name: OpenObserve telemetry check
+description: Compare two sanitized OTLP metric captures in the job summary.
+inputs:
+  base:
+    description: File path of the baseline metrics capture
+    required: true
+  head:
+    description: File path of the proposed metrics capture
+    required: true
+  usage:
+    description: Optional file path of sanitized OpenObserve metric usage counts
+    required: false
+runs:
+  using: node24
+  main: index.mjs

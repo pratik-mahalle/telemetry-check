@@ -1,0 +1,5 @@
+{
+  "metrics": {
+    "checkout_requests": { "dashboards": 2, "alerts": 1, "slos": 0, "pipelines": 0 }
+  }
+}

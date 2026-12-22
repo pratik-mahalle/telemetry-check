@@ -1,0 +1,10 @@
+.env*
+*.env
+*.pem
+*.key
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+config.json
+node_modules/

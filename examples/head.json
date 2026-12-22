@@ -1,0 +1,25 @@
+{
+  "resourceMetrics": [{
+    "scopeMetrics": [{
+      "metrics": [{
+        "name": "checkout.requests",
+        "sum": {
+          "aggregationTemporality": 2,
+          "isMonotonic": true,
+          "dataPoints": [
+            {
+              "attributes": [{ "key": "customer.id", "value": { "stringValue": "alpha" } }],
+              "timeUnixNano": "1700000000000000000",
+              "asInt": "7"
+            },
+            {
+              "attributes": [{ "key": "customer.id", "value": { "stringValue": "beta" } }],
+              "timeUnixNano": "1700000000000000000",
+              "asInt": "5"
+            }
+          ]
+        }
+      }]
+    }]
+  }]
+}

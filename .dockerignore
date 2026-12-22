@@ -1,0 +1,14 @@
+**
+!index.mjs
+!policy.mjs
+!app/
+app/**
+!app/config.mjs
+!app/cost.mjs
+!app/package.json
+!app/package-lock.json
+!app/queue.mjs
+!app/remote.mjs
+!app/review.mjs
+!app/server.mjs
+!app/worker.mjs

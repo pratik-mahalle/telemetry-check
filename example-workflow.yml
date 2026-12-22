@@ -1,0 +1,28 @@
+name: Telemetry check
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out trusted base
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+      - name: Check out proposed merge
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          path: proposed
+          persist-credentials: false
+      - name: Extract tracked fixtures without following symlinks
+        run: |
+          git -C trusted show HEAD:telemetry/metrics.json > "$RUNNER_TEMP/base.json"
+          git -C proposed show HEAD:telemetry/metrics.json > "$RUNNER_TEMP/head.json"
+      - uses: ./trusted/scripts/telemetry-check
+        with:
+          base: ${{ runner.temp }}/base.json
+          head: ${{ runner.temp }}/head.json

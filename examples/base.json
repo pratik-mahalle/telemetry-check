@@ -1,0 +1,18 @@
+{
+  "resourceMetrics": [{
+    "scopeMetrics": [{
+      "metrics": [{
+        "name": "checkout.requests",
+        "sum": {
+          "aggregationTemporality": 2,
+          "isMonotonic": true,
+          "dataPoints": [{
+            "attributes": [{ "key": "region", "value": { "stringValue": "local" } }],
+            "timeUnixNano": "1700000000000000000",
+            "asInt": "12"
+          }]
+        }
+      }]
+    }]
+  }]
+}

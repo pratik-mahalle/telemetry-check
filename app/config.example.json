@@ -1,0 +1,32 @@
+{
+  "repositories": [
+    {
+      "id": 101,
+      "installationId": 2001,
+      "name": "example/store",
+      "branch": "main",
+      "policy": {
+        "maxAddedSets": 100,
+        "maxByteGrowthPercent": 20,
+        "blockRemovals": true
+      }
+    },
+    {
+      "id": 102,
+      "installationId": 2002,
+      "name": "other/checkout",
+      "branch": "main",
+      "policy": {
+        "mode": "advisory",
+        "blockReferencedRemovals": true
+      },
+      "openobserve": {
+        "url": "https://observe.example.com",
+        "org": "default",
+        "authorizationEnv": "CHECKOUT_O2_AUTH",
+        "details": false,
+        "streams": ["checkout_requests", "checkout_duration_bucket"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+name: Telemetry capture
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Full Git commit SHA to measure
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      COMMIT_SHA: ${{ inputs.commit_sha }}
+    steps:
+      - name: Require a protected branch and a full SHA
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_TYPE" == branch && "$GITHUB_REF_PROTECTED" == true ]]
+          [[ "$COMMIT_SHA" =~ ^[a-f0-9]{40}$ ]]
+
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          persist-credentials: false
+
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ inputs.commit_sha }}
+          path: source
+          persist-credentials: false
+
+      - name: Capture in isolation and validate in a separate container
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git -C source rev-parse HEAD)" == "$COMMIT_SHA" ]]
+          image=node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+          tool="$GITHUB_WORKSPACE/trusted/scripts/telemetry-check"
+          options=(
+            --network none --read-only --user 1000:1000 --cap-drop ALL
+            --security-opt no-new-privileges --init --log-driver none
+            --cpus 1 --memory 768m --memory-swap 768m --pids-limit 64 --ulimit core=0
+            --mount "type=bind,src=$tool/index.mjs,dst=/tool/index.mjs,readonly"
+            --mount "type=bind,src=$tool/policy.mjs,dst=/tool/policy.mjs,readonly"
+            --entrypoint node
+          )
+          trap 'docker rm -f telemetry-workload >/dev/null' EXIT
+          timeout --kill-after=5s 150s docker run --name telemetry-workload "${options[@]}" \
+            --mount "type=bind,src=$tool/capture.mjs,dst=/tool/capture.mjs,readonly" \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/source,dst=/work,readonly" \
+            --tmpfs /work/.git:ro,noexec,nosuid,nodev,size=1m \
+            --tmpfs /tmp:noexec,nosuid,nodev,size=64m --workdir /work \
+            "$image" /tool/capture.mjs "$COMMIT_SHA" -- node telemetry/workload.mjs 2>/dev/null |
+            docker run --rm -i "${options[@]}" "$image" /tool/policy.mjs "$COMMIT_SHA" \
+              > "$RUNNER_TEMP/telemetry.json"
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: telemetry
+          path: ${{ runner.temp }}/telemetry.json
+          if-no-files-found: error
+          retention-days: 1
